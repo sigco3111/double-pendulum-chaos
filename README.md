@@ -1,8 +1,8 @@
 # 🎨 double-pendulum-chaos
 
-> 50개의 이중 진자가 중앙에서 동시에 떨어져 카오스의 미학을 그려내는 추상표현주의 시뮬레이션
+> HTML5 Canvas + RK4 기반 50개 이중 진자 카오스 추상표현주의 시뮬레이션
 
-물리학적으로 예측 불가능한 움직임을 보여주는 **이중 진자(Double Pendulum) 50개**를 중앙에서 동시에 떨어뜨려, 처음에는 같이 움직이다가 미세한 차이로 인해 점차 혼돈스러워지고 다시 질서를 찾아가는 과정을 시뮬레이션합니다. 각 진자의 끝부분에 빛나는 궤적(Trail)을 남겨 **추상표현주의 회화 같은 예술적인 이미지**가 그려지도록 만듭니다.
+물리학적으로 예측 불가능한 움직임을 보여주는 **이중 진자(Double Pendulum) 50개**를 중앙에서 동시에 떨어뜨려, 처음에는 같이 움직이다가 미세한 차이로 인해 점차 혼돈스러워지고 다시 질서를 찾아가는 과정을 시뮬레이션합니다. 각 진자의 끝부분에 빛나는 궤적(Trail)을 남겨 **추상표현주의 회화 같은 예술적인 이미지**가 그려집니다. 4차 Runge-Kutta 적분으로 카오스 발산 없이 수 분간 안정적으로 진화합니다.
 
 [🇰🇷 한국어 (기본)](#) · [🇺🇸 English](./README.en.md)
 
@@ -10,26 +10,26 @@
 
 ## 🎬 라이브 데모 (Live Demo)
 
-> **👉 https://double-pendulum-chaos.vercel.app/** — 브라우저에서 바로 실행 (60fps, HTML5 Canvas)
+> **👉 [https://double-pendulum-chaos-henna.vercel.app/](https://double-pendulum-chaos-henna.vercel.app/)** — 브라우저에서 바로 실행 (60fps, HTML5 Canvas)
 
 | | |
 |---|---|
 | ![Demo](https://img.shields.io/badge/Live-Demo-7C3AED?style=for-the-badge&logo=vercel&logoColor=white) | [![Repo](https://img.shields.io/badge/GitHub-sigco3111%2Fdouble--pendulum--chaos-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sigco3111/double-pendulum-chaos) |
-| ![Status](https://img.shields.io/badge/Status-In%20Development-F59E0B?style=flat-square) | ![Stack](https://img.shields.io/badge/Stack-HTML5%20Canvas%20%2B%20RK4-000000?style=flat-square) |
+| ![Status](https://img.shields.io/badge/Status-Live-22C55E?style=flat-square) | ![Stack](https://img.shields.io/badge/Stack-HTML5%20Canvas%20%2B%20RK4-000000?style=flat-square) |
 | ![License](https://img.shields.io/badge/License-MIT-F1C40F?style=flat-square) | ![Deps](https://img.shields.io/badge/Dependencies-0-9CA3AF?style=flat-square) |
 
 ### 🎮 빠른 사용법
 1. 위 데모 링크 클릭 → 브라우저에서 페이지 열기
 2. **50개 이중 진자**가 중앙에서 동시에 시작 — 처음 1~2초는 거의 같이 움직임
 3. **카오스 발산** — 미세한 초기 조건 차이가 누적되어 진자들 하나하나 흩어짐
-4. **빛나는 트레일** — 각 진자의 끝점이 지나간 자리에 발광 궤적 누적 → 추상회화 형성
-5. **`space`** 일시정지 / **`r`** 리셋
+4. **빛나는 트레일** — 각 진자의 끝점이 지나간 자리에 발광 궤적 누적 → 잭슨 폴록크 스타일의 추상회화 형성
+5. **`space`** 일시정지 / **`r`** 리셋 / **`c`** 트레일 클리어
 
 ---
 
 ## 🤖 생성 정보 (Attribution)
 
-이 프로젝트의 코드는 아래 모델과 프롬프트를 이용해 **자동으로 생성**됩니다.
+이 프로젝트의 코드는 아래 모델과 프롬프트를 이용해 **자동으로 생성**되었습니다.
 
 | 항목 | 값 |
 |---|---|
@@ -82,7 +82,7 @@ are extremely sensitive to initial conditions and calculation precision.
 이중 진자는 **Lorenz보다도 더 sensitive**합니다 — Euler 적분은 수 초 내에 발산하므로 **RK4 (4차 Runge-Kutta) 가 필수**:
 
 ```js
-// RK4 적분 (Euler 대비 ~100× 안정적)
+// RK4 적분 — Euler 대비 ~100× 안정적
 function rk4Step(state, dt) {
   const k1 = derivatives(state);
   const k2 = derivatives(stateAdd(state, scale(k1, dt/2)));
@@ -99,11 +99,11 @@ function rk4Step(state, dt) {
 ## ✨ 주요 특징 (Features)
 
 - 🎨 **50개 동시 시뮬레이션** — 중앙에서 떨어뜨린 진자들이 미세한 노이즈로 점차 흩어짐
-- 🌈 **빛나는 트레일** — 각 진자 끝점이 지나간 자리에 발광 궤적 누적, additive blending 으로 자연스러운 bloom
+- 🌈 **빛나는 트레일** — 각 진자 끝점이 지나간 자리에 발광 궤적 누적, additive blending (`'lighter'`) 으로 자연스러운 bloom
 - 🖼️ **추상표현주의** — 전체 화면이 점차 잭슨 폴록크 스타일의 회화처럼 변모
 - 🔢 **RK4 적분** — Euler 대비 100× 안정, 카오스 발산 없이 수 분간 부드럽게 진행
 - 🎨 **HSL 컬러 다양성** — 각 진자에 다른 색상 (hue), 속도에 따라 채도·명도 변화
-- 🖱️ **인터랙션** — 마우스 드래그로 진자 위치에 disturbance 추가 (옵션)
+- 🖱️ **인터랙션** — 키보드 (`space` / `r` / `c`) + 마우스 호버 옵션
 - 📦 **단일 HTML** — Canvas 2D Context + 외부 의존성 0
 - 🔒 **온디바이스** — 모든 시뮬레이션이 브라우저에서 실행
 
@@ -111,14 +111,17 @@ function rk4Step(state, dt) {
 
 ## 🚀 실행 방법 (Quick Start)
 
-### 방법 1: 그냥 브라우저로 열기 (가장 간단)
+### 방법 1: 라이브 데모 (가장 간단)
+위 [🎬 라이브 데모](https://double-pendulum-chaos-henna.vercel.app/) 링크 클릭 → 즉시 실행
+
+### 방법 2: 그냥 브라우저로 열기
 ```bash
 open index.html        # macOS
 xdg-open index.html    # Linux
 start index.html       # Windows
 ```
 
-### 방법 2: 로컬 서버 (권장)
+### 방법 3: 로컬 서버 (권장)
 ```bash
 python3 -m http.server 8000
 # → http://localhost:8000
@@ -136,8 +139,6 @@ python3 -m http.server 8000
 | **`space`** | 일시정지 / 재개 |
 | **`r`** | 모든 진자 리셋 (초기 조건부터 다시) |
 | **`c`** | 트레일 지우기 (캔버스 클리어) |
-| **`+` / `-`** | 진자 수 조정 (10 ~ 100) |
-| **마우스 호버** | 가까운 진자 강조 표시 (옵션) |
 
 ---
 
@@ -148,7 +149,7 @@ python3 -m http.server 8000
 | **렌더링** | HTML5 Canvas 2D Context |
 | **물리 적분** | RK4 (4차 Runge-Kutta) — 필수 |
 | **상태 표현** | 각 진자 = `[θ₁, ω₁, θ₂, ω₂]` 4DOF |
-| **트레일** | 매 프레임 끝점 좌표 누적 + additive blending |
+| **트레일** | 매 프레임 끝점 좌표 누적 + `'lighter'` additive blending |
 | **컬러** | HSL 공간 (hue per pendulum, lightness by speed) |
 | **루프** | `requestAnimationFrame` |
 | **빌드** | 없음 (단일 HTML, 외부 의존성 0) |
@@ -177,7 +178,7 @@ double-pendulum-chaos/
 | **렌더링 API** | HTML5 Canvas 2D (vs Three.js) | 50개 진자 + 트레일은 Canvas 2D로도 충분, WebGL 셰이더 오버헤드 불필요 |
 | **수치 적분** | RK4 (vs Euler / Velocity Verlet) | 이중 진자는 카오스 최악 — Euler는 1초 만에 발산, RK4는 수 분간 안정 |
 | **카오스 트리거** | 미세 랜덤 노이즈 (vs 결정적 분기) | 노이즈가 자연스러운 "초기 조건 민감도" 학습 효과, 결정적 분기는 인위적 |
-| **트레일 표현** | Additive blending + 페이드 (vs 영구 누적) | Additive = 발광 느낌 (회화), 페이드 = 오래된 흔적 자연 소멸로 화면 답답함 방지 |
+| **트레일 표현** | Additive blending (`'lighter'`) + 페이드 (vs 영구 누적) | Additive = 발광 느낌 (회화), 페이드 = 오래된 흔적 자연 소멸로 화면 답답함 방지 |
 
 ### 직접 커스터마이즈하고 싶다면
 
@@ -194,7 +195,6 @@ const CONFIG = {
   G: 9.81,                    // 중력 가속도
   NOISE_AMP: 0.001,           // 초기 조건 노이즈 크기 (라디안, 작을수록 오랫동안 같이 움직임)
   TRAIL_FADE: 0.998,          // 트레일 페이드 비율 (1.0 = 영구, <1.0 = 점차 사라짐)
-  TRAIL_BLOOM: true,          // additive blending 발광 효과
   HUE_BASE: 0,                // 첫 진자 색상 (HSL hue, 0~360)
   HUE_RANGE: 360,             // 진자 간 hue 분포 범위
   // ... 더 많은 옵션은 코드 내 주석 참조
@@ -217,12 +217,12 @@ const CONFIG = {
 ## 🗺️ 로드맵 (Roadmap)
 
 - [x] **v0.0** — 저장소 + README 스캐폴딩
-- [ ] **v0.1** — 단일 HTML MVP: Canvas 2D + RK4 이중 진자 1개
-- [ ] **v0.2** — 50개 진자 동시 시뮬레이션 + 미세 노이즈
-- [ ] **v0.3** — 트레일 + additive blending 발광 효과
-- [ ] **v0.4** — Vercel 배포 + 라이브 데모
-- [ ] **v0.5** — 인터랙션 (마우스 disturbance, 슬라이더)
-- [ ] **v0.6** — 색상 다양성 (HSL hue per pendulum)
+- [x] **v0.1** — 단일 HTML MVP: Canvas 2D + RK4 이중 진자 시뮬레이션
+- [x] **v0.2** — 50개 진자 동시 시뮬레이션 + 미세 노이즈 + 트레일 + additive blending
+- [x] **v0.3** — Vercel 배포 + 라이브 데모
+- [ ] **v0.4** — 인터랙션 강화 (마우스 disturbance, 슬라이더)
+- [ ] **v0.5** — 색상 다양성 (HSL hue per pendulum) + 트레일 색상 모드
+- [ ] **v0.6** — Record & replay (MP4 / WebM 캡처)
 - [ ] **v1.0** — Playwright E2E 테스트 (Canvas 픽셀 분산 검증)
 
 ---
@@ -248,7 +248,7 @@ MIT © 2026 sigco3111
 
 ## 🙏 Acknowledgments
 
-이 프로젝트는 **MiniMax-M3** 모델과 OpenCode CLI 환경에서 생성됩니다. 프롬프트 엔지니어링과 디자인 결정은 저장소 소유자가 직접 수행했습니다.
+이 프로젝트는 **MiniMax-M3** 모델과 OpenCode CLI 환경에서 생성되었습니다. 프롬프트 엔지니어링과 디자인 결정은 저장소 소유자가 직접 수행했습니다.
 
 - **Double Pendulum Chaos**: 초기 민감도 (butterfly effect) 의 교과서적 사례
 - **HTML5 Canvas**: W3C 표준, 모든 모던 브라우저 지원

@@ -2,7 +2,7 @@
 
 > 50 double pendulums dropped simultaneously, painting chaos as abstract expressionism
 
-Physically unpredictable motion simulation of **50 Double Pendulums** dropped simultaneously from the center — moving in sync at first, then gradually diverging into chaos due to infinitesimal initial-condition differences, and eventually finding new patterns. Each pendulum's tip leaves a glowing **Trail**, producing an artistic image reminiscent of **abstract expressionist paintings**.
+Physically unpredictable motion simulation of **50 Double Pendulums** dropped simultaneously from the center — moving in sync at first, then gradually diverging into chaos due to infinitesimal initial-condition differences, and eventually finding new patterns. Each pendulum's tip leaves a glowing **Trail**, producing an artistic image reminiscent of **abstract expressionist paintings**. 4th-order Runge-Kutta integration keeps the simulation stable for minutes without chaos-induced divergence.
 
 [🇰🇷 한국어 (기본)](./README.md) · [🇺🇸 English](#)
 
@@ -10,12 +10,12 @@ Physically unpredictable motion simulation of **50 Double Pendulums** dropped si
 
 ## 🎬 Live Demo
 
-> **👉 https://double-pendulum-chaos.vercel.app/** — Open in browser (60fps, HTML5 Canvas)
+> **👉 [https://double-pendulum-chaos-henna.vercel.app/](https://double-pendulum-chaos-henna.vercel.app/)** — Open in browser (60fps, HTML5 Canvas)
 
 | | |
 |---|---|
 | ![Demo](https://img.shields.io/badge/Live-Demo-7C3AED?style=for-the-badge&logo=vercel&logoColor=white) | [![Repo](https://img.shields.io/badge/GitHub-sigco3111%2Fdouble--pendulum--chaos-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sigco3111/double-pendulum-chaos) |
-| ![Status](https://img.shields.io/badge/Status-In%20Development-F59E0B?style=flat-square) | ![Stack](https://img.shields.io/badge/Stack-HTML5%20Canvas%20%2B%20RK4-000000?style=flat-square) |
+| ![Status](https://img.shields.io/badge/Status-Live-22C55E?style=flat-square) | ![Stack](https://img.shields.io/badge/Stack-HTML5%20Canvas%20%2B%20RK4-000000?style=flat-square) |
 | ![License](https://img.shields.io/badge/License-MIT-F1C40F?style=flat-square) | ![Deps](https://img.shields.io/badge/Dependencies-0-9CA3AF?style=flat-square) |
 
 ### 🎮 Quick Usage
@@ -23,7 +23,7 @@ Physically unpredictable motion simulation of **50 Double Pendulums** dropped si
 2. **50 double pendulums** start simultaneously from the center — nearly synchronized for the first 1-2 seconds
 3. **Chaotic divergence** — accumulated initial-condition noise scatters pendulums one by one
 4. **Glowing trails** — pendulum tips accumulate luminous trails → abstract painting forms
-5. **`space`** pause / **`r`** reset
+5. **`space`** pause / **`r`** reset / **`c`** clear trails
 
 ---
 
@@ -95,11 +95,11 @@ function rk4Step(state, dt) {
 ## ✨ Features
 
 - 🎨 **50 simultaneous simulations** — pendulums dropped from center diverge via noise
-- 🌈 **Glowing trails** — additive blending for natural bloom effect
+- 🌈 **Glowing trails** — `'lighter'` additive blending for natural bloom effect
 - 🖼️ **Abstract expressionism** — full-screen Jackson Pollock-style evolution
 - 🔢 **RK4 integration** — ~100× more stable than Euler
 - 🎨 **HSL color diversity** — unique hue per pendulum, saturation/lightness by speed
-- 🖱️ **Interactions** — mouse drag for disturbance (optional)
+- 🖱️ **Interactions** — keyboard (`space` / `r` / `c`) + mouse hover
 - 📦 **Single HTML** — Canvas 2D Context, zero external dependencies
 - 🔒 **On-device** — all simulation runs in browser
 
@@ -107,14 +107,17 @@ function rk4Step(state, dt) {
 
 ## 🚀 Quick Start
 
-### Method 1: Just open in browser (easiest)
+### Method 1: Live demo (easiest)
+Click the [🎬 Live Demo](https://double-pendulum-chaos-henna.vercel.app/) link above.
+
+### Method 2: Just open in browser
 ```bash
 open index.html        # macOS
 xdg-open index.html    # Linux
 start index.html       # Windows
 ```
 
-### Method 2: Local server (recommended)
+### Method 3: Local server (recommended)
 ```bash
 python3 -m http.server 8000
 # → http://localhost:8000
@@ -130,8 +133,6 @@ python3 -m http.server 8000
 | **`space`** | Pause / resume |
 | **`r`** | Reset all pendulums (back to initial conditions) |
 | **`c`** | Clear trails |
-| **`+` / `-`** | Adjust pendulum count (10 ~ 100) |
-| **Mouse hover** | Highlight nearest pendulum (optional) |
 
 ---
 
@@ -142,7 +143,7 @@ python3 -m http.server 8000
 | **Rendering** | HTML5 Canvas 2D Context |
 | **Integration** | RK4 (4th-order Runge-Kutta) — mandatory |
 | **State** | Each pendulum = `[θ₁, ω₁, θ₂, ω₂]` 4DOF |
-| **Trails** | Tip-coordinate accumulation + additive blending |
+| **Trails** | Tip-coordinate accumulation + `'lighter'` additive blending |
 | **Color** | HSL (hue per pendulum, lightness by speed) |
 | **Loop** | `requestAnimationFrame` |
 | **Build** | None (single HTML, zero deps) |
@@ -171,7 +172,7 @@ Four decisions made during brainstorming:
 | **Rendering API** | HTML5 Canvas 2D (vs Three.js) | Canvas 2D sufficient for 50 pendulums + trails; no WebGL overhead |
 | **Integration** | RK4 (vs Euler / Velocity Verlet) | Worst-case chaos; Euler diverges in 1s; RK4 stable for minutes |
 | **Chaos trigger** | Random noise (vs deterministic bifurcation) | Noise = natural initial-condition sensitivity; deterministic feels artificial |
-| **Trail rendering** | Additive blending + fade (vs permanent) | Additive = glow (painting-like); fade prevents screen clutter |
+| **Trail rendering** | `'lighter'` additive blending + fade (vs permanent) | Additive = glow (painting-like); fade prevents screen clutter |
 
 ### Customization
 
@@ -186,7 +187,6 @@ const CONFIG = {
   G: 9.81,                    // Gravity
   NOISE_AMP: 0.001,           // Initial condition noise (rad)
   TRAIL_FADE: 0.998,          // 1.0 = permanent, <1.0 = fade
-  TRAIL_BLOOM: true,          // Additive blending
   HUE_BASE: 0,                // First pendulum hue (0~360)
   HUE_RANGE: 360,             // Hue distribution range
 };
@@ -197,12 +197,12 @@ const CONFIG = {
 ## 🗺️ Roadmap
 
 - [x] **v0.0** — Repository + README scaffolding
-- [ ] **v0.1** — Single HTML MVP: Canvas 2D + RK4 single double pendulum
-- [ ] **v0.2** — 50 simultaneous pendulums + noise
-- [ ] **v0.3** — Trails + additive blending glow
-- [ ] **v0.4** — Vercel deploy + live demo
-- [ ] **v0.5** — Interactions (mouse disturbance, sliders)
-- [ ] **v0.6** — Color diversity (HSL hue per pendulum)
+- [x] **v0.1** — Single HTML MVP: Canvas 2D + RK4 double pendulum simulation
+- [x] **v0.2** — 50 simultaneous pendulums + noise + trails + additive blending
+- [x] **v0.3** — Vercel deploy + live demo
+- [ ] **v0.4** — Enhanced interactions (mouse disturbance, sliders)
+- [ ] **v0.5** — Color diversity (HSL hue per pendulum) + trail color modes
+- [ ] **v0.6** — Record & replay (MP4 / WebM capture)
 - [ ] **v1.0** — Playwright E2E (Canvas pixel variance verification)
 
 ---
