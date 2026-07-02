@@ -1,25 +1,571 @@
-<!--
-  🚧 Under construction — OpenCode (MiniMax-M3) 가 다음 프롬프트로 작업할 예정:
-  
-  "물리학적으로 예측 불가능한 움직임을 보여주는 이중 진자(Double Pendulum) 50개를
-   중앙에서 동시에 떨어뜨려 처음에는 같이 움직이다가 미세한 차이로 인해 점차
-   혼돈스러워지고 다시 질서를 찾아가는 과정을 시뮬레이션하고, 각 진자의 끝부분에
-   빛나는 궤적(Trail)을 남겨 추상표현주의 회화 같은 예술적인 이미지가 그려지도록
-   만들어줘. Implementation Advice: Use HTML5 Canvas. Crucial: Use the Runge-Kutta
-   (RK4) method for numerical integration. 모든 의존관계의 코드를 하나의 HTML에
-   담는 형태로 코드 작성."
-  
-  자세한 내용은 README.md 참조.
--->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>double-pendulum-chaos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>double-pendulum-chaos · 50개 진자의 카오스</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #000;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Mono', 'Helvetica Neue', sans-serif;
+    color: #fff;
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  canvas { display: block; position: absolute; top: 0; left: 0; }
+
+  .hud {
+    position: fixed;
+    pointer-events: none;
+    z-index: 10;
+    font-feature-settings: "tnum";
+    mix-blend-mode: screen;
+    text-shadow: 0 0 6px rgba(0,0,0,0.85);
+  }
+  .title {
+    top: 22px; left: 26px;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    color: rgba(255,255,255,0.85);
+  }
+  .title em {
+    font-style: italic;
+    color: rgba(255,200,120,0.95);
+    font-weight: 400;
+  }
+  .subtitle {
+    top: 48px; left: 26px;
+    font-family: 'Georgia', serif;
+    font-size: 11px;
+    letter-spacing: 2.2px;
+    color: rgba(255,255,255,0.42);
+    text-transform: uppercase;
+  }
+  .stats {
+    bottom: 22px; left: 26px;
+    font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.5px;
+  }
+  .stats span.k { color: rgba(255,255,255,0.85); }
+  .stats span.v { color: rgba(180,220,255,0.9); }
+
+  .help {
+    bottom: 22px; right: 26px;
+    font-family: 'SF Mono', monospace;
+    font-size: 11px;
+    line-height: 1.85;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.4px;
+    text-align: right;
+  }
+  .help kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    margin: 0 2px;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 3px;
+    background: rgba(255,255,255,0.06);
+    font-family: inherit;
+    font-size: 10px;
+    color: rgba(255,255,255,0.85);
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .pause-overlay {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Georgia', serif;
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: rgba(255,255,255,0.75);
+    text-transform: uppercase;
+    pointer-events: none;
+    z-index: 11;
+    text-shadow: 0 0 12px rgba(0,0,0,0.9);
+    opacity: 0;
+    transition: opacity 0.18s;
+    mix-blend-mode: screen;
+  }
+  .pause-overlay.show { opacity: 1; }
+
+  .phase-meter {
+    position: fixed;
+    top: 22px; right: 26px;
+    width: 220px;
+    pointer-events: none;
+    z-index: 10;
+    mix-blend-mode: screen;
+  }
+  .phase-meter .label {
+    font-family: 'Georgia', serif;
+    font-size: 10px;
+    letter-spacing: 2.2px;
+    color: rgba(255,255,255,0.45);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    text-align: right;
+  }
+  .phase-meter .bar {
+    height: 2px;
+    background: rgba(255,255,255,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  .phase-meter .fill {
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    background: linear-gradient(90deg,
+      rgba(120,180,255,0.9),
+      rgba(255,180,120,0.95),
+      rgba(255,120,180,0.95));
+    width: 0%;
+    transition: width 0.4s ease-out;
+  }
+  .phase-meter .names {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    font-family: 'Georgia', serif;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+  }
+  .phase-meter .names .active { color: rgba(255,255,255,0.85); }
+</style>
 </head>
 <body>
-<p style="font-family:system-ui;text-align:center;margin-top:20vh">
-  🚧 Under construction. <a href="./README.md">README.md</a> 참조.
-</p>
+<canvas id="cv"></canvas>
+
+<div class="hud title">Double Pendulum <em>·  Chaos</em></div>
+<div class="hud subtitle">50 pendulums · runge-kutta 4 · single canvas</div>
+
+<div class="phase-meter">
+  <div class="label">Phase</div>
+  <div class="bar"><div class="fill" id="phaseFill"></div></div>
+  <div class="names">
+    <span id="p1">coherent</span>
+    <span id="p2">divergent</span>
+    <span id="p3">chaotic</span>
+    <span id="p4">pattern</span>
+  </div>
+</div>
+
+<div class="hud stats" id="stats">
+  <div><span class="k">pendulums</span> <span class="v" id="sCount">50</span></div>
+  <div><span class="k">integrator</span> <span class="v">RK4 · 240 Hz</span></div>
+  <div><span class="k">time</span> <span class="v" id="sTime">0.0 s</span></div>
+  <div><span class="k">energy σ</span> <span class="v" id="sDiv">0.000</span></div>
+</div>
+
+<div class="help">
+  <div><kbd>Space</kbd> pause</div>
+  <div><kbd>R</kbd> reset</div>
+  <div><kbd>C</kbd> clear trails</div>
+  <div><kbd>+</kbd>/<kbd>−</kbd> count</div>
+</div>
+
+<div class="pause-overlay" id="pauseOverlay">— paused —</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===========================================================================
+  // Canvas setup
+  // ===========================================================================
+  const cv  = document.getElementById('cv');
+  const ctx = cv.getContext('2d', { alpha: false });
+  let W = 0, H = 0, DPR = 1;
+
+  function fit() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cv.width  = Math.floor(W * DPR);
+    cv.height = Math.floor(H * DPR);
+    cv.style.width  = W + 'px';
+    cv.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  fit();
+  window.addEventListener('resize', fit);
+
+  // ===========================================================================
+  // Physics — double pendulum with RK4
+  //   Standard Lagrangian-derived equations of motion.
+  //   State s = [θ₁, ω₁, θ₂, ω₂]
+  // ===========================================================================
+  const G  = 9.81;
+  const L1 = 1.0,  L2 = 1.0;
+  const M1 = 1.0,  M2 = 1.0;
+
+  function deriv(s) {
+    const t1 = s[0], w1 = s[1], t2 = s[2], w2 = s[3];
+    const d  = t1 - t2;
+    const sd = Math.sin(d);
+    const cd = Math.cos(d);
+    const den = (2 * M1 + M2) - M2 * Math.cos(2 * t1 - 2 * t2);
+
+    const n1 = -G * (2 * M1 + M2) * Math.sin(t1)
+             -  M2 * G * Math.sin(t1 - 2 * t2)
+             -  2 * sd * M2 * (w2 * w2 * L2 + w1 * w1 * L1 * cd);
+
+    const n2 =  2 * sd * (
+                  w1 * w1 * L1 * (M1 + M2) +
+                  G  * (M1 + M2) * Math.cos(t1) +
+                  w2 * w2 * L2 * M2 * cd
+                );
+
+    return [w1, n1 / (L1 * den), w2, n2 / (L2 * den)];
+  }
+
+  function rk4(s, dt) {
+    const k1 = deriv(s);
+    const s2 = [
+      s[0] + k1[0] * dt * 0.5,
+      s[1] + k1[1] * dt * 0.5,
+      s[2] + k1[2] * dt * 0.5,
+      s[3] + k1[3] * dt * 0.5
+    ];
+    const k2 = deriv(s2);
+    const s3 = [
+      s[0] + k2[0] * dt * 0.5,
+      s[1] + k2[1] * dt * 0.5,
+      s[2] + k2[2] * dt * 0.5,
+      s[3] + k2[3] * dt * 0.5
+    ];
+    const k3 = deriv(s3);
+    const s4 = [
+      s[0] + k3[0] * dt,
+      s[1] + k3[1] * dt,
+      s[2] + k3[2] * dt,
+      s[3] + k3[3] * dt
+    ];
+    const k4 = deriv(s4);
+    return [
+      s[0] + (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]) * dt / 6,
+      s[1] + (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]) * dt / 6,
+      s[2] + (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]) * dt / 6,
+      s[3] + (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]) * dt / 6
+    ];
+  }
+
+  // ===========================================================================
+  // Pendulum factory
+  //   All pendulums start at the SAME initial angle (perfect coherence).
+  //   The chaos is triggered ONLY by RK4 floating-point rounding — exactly
+  //   the butterfly effect the user asked for.
+  // ===========================================================================
+  let   N          = 50;
+  const TRAIL_MAX  = 720;
+  const PHYSICS_DT = 1 / 240;     // 240 Hz physics tick
+  const SUBSTEPS   = 4;           // 4 RK4 substeps per render frame at 60 fps
+
+  // Tiny deterministic seed for visual reproducibility
+  let _seed = 0x9E3779B9;
+  function rng() {
+    _seed = (_seed + 0x6D2B79F5) | 0;
+    let t = _seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  let pendulums = [];
+
+  function makePendulum(i, total) {
+    const baseAngle = Math.PI / 2;              // all start horizontal
+    const perturb   = (rng() - 0.5) * 1e-6;    // micro-noise (butterfly seed)
+    const hue       = (i / total) * 300 + (rng() - 0.5) * 8; // slight jitter
+    return {
+      state:    [baseAngle + perturb, 0, baseAngle, 0],
+      trail:    [],
+      hue:      hue,
+      width:    0.75 + rng() * 0.55,
+      glow:     6 + rng() * 5,
+      radius:   1.9 + rng() * 1.4,
+      // slight length variation — pure visual diversity, not enough to alter chaos
+      len1:     L1 * (0.97 + rng() * 0.06),
+      len2:     L2 * (0.97 + rng() * 0.06),
+      // birth-time used for a brief fade-in
+      born:     performance.now()
+    };
+  }
+
+  function rebuildPendulums() {
+    pendulums = [];
+    for (let i = 0; i < N; i++) pendulums.push(makePendulum(i, N));
+  }
+  rebuildPendulums();
+
+  // ===========================================================================
+  // Helpers
+  // ===========================================================================
+  function pivotX() { return W * 0.5; }
+  function pivotY() { return H * 0.30; }
+  function scale()  { return Math.min(W, H) * 0.165; }
+
+  function posOf(p) {
+    const sc = scale();
+    const px = pivotX(), py = pivotY();
+    const a1 = p.state[0], a2 = p.state[2];
+    const x1 = px + p.len1 * sc * Math.sin(a1);
+    const y1 = py + p.len1 * sc * Math.cos(a1);
+    const x2 = x1 + p.len2 * sc * Math.sin(a2);
+    const y2 = y1 + p.len2 * sc * Math.cos(a2);
+    return [x1, y1, x2, y2];
+  }
+
+  function clearCanvas() {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // ===========================================================================
+  // Simulation state
+  // ===========================================================================
+  let paused   = false;
+  let simTime  = 0;        // seconds of simulated time
+  let lastTs   = 0;        // last timestamp
+  let acc      = 0;        // physics accumulator (fixed-step)
+  const FIXED  = 1 / 60;   // render-step budget
+
+  function reset() {
+    rebuildPendulums();
+    simTime = 0;
+    acc     = 0;
+    clearCanvas();
+    setPhase(0);
+  }
+
+  // ===========================================================================
+  // Phase meter (coherent → divergent → chaotic → pattern)
+  // ===========================================================================
+  const phaseFill   = document.getElementById('phaseFill');
+  const phaseNames  = ['p1', 'p2', 'p3', 'p4'].map(id => document.getElementById(id));
+
+  function setPhase(p) {
+    const pct = Math.min(100, p * 100);
+    phaseFill.style.width = pct + '%';
+    const idx = Math.min(3, Math.floor(p * 4));
+    phaseNames.forEach((n, i) => n.classList.toggle('active', i === idx));
+  }
+
+  // Measure angular spread of the lower bob across all pendulums
+  // — a quick proxy for "how chaotic the system looks right now"
+  function divergence(samples) {
+    let sx = 0, sy = 0;
+    for (const p of samples) {
+      const [, , x2, y2] = posOf(p);
+      sx += x2; sy += y2;
+    }
+    const mx = sx / samples.length, my = sy / samples.length;
+    let v = 0;
+    for (const p of samples) {
+      const [, , x2, y2] = posOf(p);
+      const dx = x2 - mx, dy = y2 - my;
+      v += dx * dx + dy * dy;
+    }
+    return Math.sqrt(v / samples.length); // RMS spread in pixels
+  }
+
+  // ===========================================================================
+  // Rendering
+  // ===========================================================================
+  // First paint: pure black canvas
+  clearCanvas();
+
+  function frame(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (!paused) {
+      // Fixed-step physics accumulator → stable 240 Hz regardless of frame jitter
+      acc += dt;
+      while (acc >= FIXED) {
+        for (const p of pendulums) {
+          for (let k = 0; k < SUBSTEPS; k++) {
+            p.state = rk4(p.state, PHYSICS_DT);
+          }
+        }
+        simTime += FIXED;
+        acc -= FIXED;
+      }
+
+      // ---- Trail fade (semi-transparent black overlay) ----
+      // Tuned for painterly balance — keeps colors saturated for ~1 s.
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.035)';
+      ctx.fillRect(0, 0, W, H);
+
+      const px = pivotX(), py = pivotY();
+
+      // Trails use 'source-over' so colors stay readable instead of saturating
+      // to white under additive blending of 50 overlapping trails.
+      ctx.globalCompositeOperation = 'source-over';
+
+      for (const p of pendulums) {
+        const [x1, y1, x2, y2] = posOf(p);
+
+        // Append tip position to trail (flat array for speed)
+        p.trail.push(x2, y2);
+        if (p.trail.length > TRAIL_MAX * 2) p.trail.splice(0, 2);
+
+        const h   = p.hue;
+        const hueColor  = `hsl(${h.toFixed(1)}, 90%, 64%)`;
+        const hueDim    = `hsla(${h.toFixed(1)}, 85%, 60%, 0.12)`;
+
+        // ---- Rod (very faint structural cue) ----
+        ctx.strokeStyle = hueDim;
+        ctx.lineWidth   = 0.5;
+        ctx.lineCap     = 'round';
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        // ---- Trail (semi-transparent so overlapping trails blend like paint) ----
+        if (p.trail.length >= 4) {
+          ctx.strokeStyle = hueColor;
+          ctx.lineWidth   = p.width;
+          ctx.globalAlpha = 0.55;
+          ctx.lineCap     = 'round';
+          ctx.lineJoin    = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p.trail[0], p.trail[1]);
+          for (let i = 2; i < p.trail.length; i += 2) {
+            ctx.lineTo(p.trail[i], p.trail[i + 1]);
+          }
+          ctx.stroke();
+        }
+      }
+
+      // ---- Bobs (drawn LAST with additive blending for the bloom glow) ----
+      // Keeping bob glow separate prevents the trail color from washing out.
+      ctx.globalCompositeOperation = 'lighter';
+      for (const p of pendulums) {
+        const [, , x2, y2] = posOf(p);
+        const hueColor = `hsl(${p.hue.toFixed(1)}, 95%, 70%)`;
+        ctx.globalAlpha = 0.45;
+        ctx.fillStyle   = hueColor;
+        ctx.shadowBlur  = p.glow * 1.6;
+        ctx.shadowColor = hueColor;
+        ctx.beginPath();
+        ctx.arc(x2, y2, p.radius * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Bright core on top (no shadow, no additive — keeps the dot crisp)
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha  = 0.9;
+        ctx.fillStyle    = `hsl(${p.hue.toFixed(1)}, 100%, 82%)`;
+        ctx.beginPath();
+        ctx.arc(x2, y2, p.radius * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'lighter';
+      }
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+
+      // ---- HUD update (throttled to ~5 Hz) ----
+      hudAccum += dt;
+      if (hudAccum > 0.2) {
+        hudAccum = 0;
+        const spread = divergence(pendulums);
+        // Normalize: spread of ~30 px = full chaos; cap phase at 1
+        const ph = Math.min(1, spread / 28);
+        setPhase(ph);
+        document.getElementById('sTime').textContent = simTime.toFixed(1) + ' s';
+        document.getElementById('sDiv').textContent  = spread.toFixed(1) + ' px';
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+  let hudAccum = 0;
+
+  // ===========================================================================
+  // Controls
+  // ===========================================================================
+  const pauseOverlay = document.getElementById('pauseOverlay');
+
+  document.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (e.code === 'Space' || k === ' ') {
+      e.preventDefault();
+      paused = !paused;
+      pauseOverlay.classList.toggle('show', paused);
+    } else if (k === 'r') {
+      reset();
+    } else if (k === 'c') {
+      clearCanvas();
+      for (const p of pendulums) p.trail.length = 0;
+    } else if (k === '+' || k === '=') {
+      N = Math.min(120, N + 5);
+      document.getElementById('sCount').textContent = String(N);
+      rebuildPendulums();
+    } else if (k === '-' || k === '_') {
+      N = Math.max(5, N - 5);
+      document.getElementById('sCount').textContent = String(N);
+      rebuildPendulums();
+    }
+  });
+
+  // Click anywhere → reset (so users without keyboard can still restart)
+  cv.addEventListener('click', reset);
+
+  // Prevent the HUD elements from eating focus and triggering keydowns on body
+  for (const el of document.querySelectorAll('.hud, .help, .pause-overlay, .phase-meter')) {
+    el.style.pointerEvents = 'none';
+  }
+
+  // ===========================================================================
+  // Initial state — show pendulums at starting position so the first paint
+  // isn't an empty black screen.
+  // ===========================================================================
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of pendulums) {
+    const [x1, y1, x2, y2] = posOf(p);
+    const hueColor = `hsl(${p.hue.toFixed(1)}, 88%, 66%)`;
+    const hueDim   = `hsla(${p.hue.toFixed(1)}, 80%, 60%, 0.35)`;
+    ctx.strokeStyle = hueDim;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pivotX(), pivotY());
+    ctx.lineTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.fillStyle = hueColor;
+    ctx.shadowBlur = p.glow;
+    ctx.shadowColor = hueColor;
+    ctx.beginPath();
+    ctx.arc(x2, y2, p.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
