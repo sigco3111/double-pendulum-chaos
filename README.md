@@ -214,19 +214,6 @@ const CONFIG = {
 
 ---
 
-## 🗺️ 로드맵 (Roadmap)
-
-- [x] **v0.0** — 저장소 + README 스캐폴딩
-- [x] **v0.1** — 단일 HTML MVP: Canvas 2D + RK4 이중 진자 시뮬레이션
-- [x] **v0.2** — 50개 진자 동시 시뮬레이션 + 미세 노이즈 + 트레일 + additive blending
-- [x] **v0.3** — Vercel 배포 + 라이브 데모
-- [ ] **v0.4** — 인터랙션 강화 (마우스 disturbance, 슬라이더)
-- [ ] **v0.5** — 색상 다양성 (HSL hue per pendulum) + 트레일 색상 모드
-- [ ] **v0.6** — Record & replay (MP4 / WebM 캡처)
-- [ ] **v1.0** — Playwright E2E 테스트 (Canvas 픽셀 분산 검증)
-
----
-
 ## 📚 관련 카오스 시스템 (Related Chaotic Systems)
 
 | 시스템 | 매개변수 | 카오스 강도 |

@@ -194,19 +194,6 @@ const CONFIG = {
 
 ---
 
-## 🗺️ Roadmap
-
-- [x] **v0.0** — Repository + README scaffolding
-- [x] **v0.1** — Single HTML MVP: Canvas 2D + RK4 double pendulum simulation
-- [x] **v0.2** — 50 simultaneous pendulums + noise + trails + additive blending
-- [x] **v0.3** — Vercel deploy + live demo
-- [ ] **v0.4** — Enhanced interactions (mouse disturbance, sliders)
-- [ ] **v0.5** — Color diversity (HSL hue per pendulum) + trail color modes
-- [ ] **v0.6** — Record & replay (MP4 / WebM capture)
-- [ ] **v1.0** — Playwright E2E (Canvas pixel variance verification)
-
----
-
 ## 📚 Related Chaotic Systems
 
 | System | Parameters | Chaos Intensity |
