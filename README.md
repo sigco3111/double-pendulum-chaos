@@ -10,11 +10,11 @@
 
 ## 🎬 라이브 데모 (Live Demo)
 
-> **👉 [https://double-pendulum-chaos-henna.vercel.app/](https://double-pendulum-chaos-henna.vercel.app/)** — 브라우저에서 바로 실행 (60fps, HTML5 Canvas)
+> **👉 [https://sigco3111.github.io/double-pendulum-chaos/](https://sigco3111.github.io/double-pendulum-chaos/)** — 브라우저에서 바로 실행 (60fps, HTML5 Canvas)
 
 | | |
 |---|---|
-| ![Demo](https://img.shields.io/badge/Live-Demo-7C3AED?style=for-the-badge&logo=vercel&logoColor=white) | [![Repo](https://img.shields.io/badge/GitHub-sigco3111%2Fdouble--pendulum--chaos-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sigco3111/double-pendulum-chaos) |
+| ![Demo](https://img.shields.io/badge/Live-Demo-222222?style=for-the-badge&logo=githubpages&logoColor=white) | [![Repo](https://img.shields.io/badge/GitHub-sigco3111%2Fdouble--pendulum--chaos-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sigco3111/double-pendulum-chaos) |
 | ![Status](https://img.shields.io/badge/Status-Live-22C55E?style=flat-square) | ![Stack](https://img.shields.io/badge/Stack-HTML5%20Canvas%20%2B%20RK4-000000?style=flat-square) |
 | ![License](https://img.shields.io/badge/License-MIT-F1C40F?style=flat-square) | ![Deps](https://img.shields.io/badge/Dependencies-0-9CA3AF?style=flat-square) |
 
@@ -112,7 +112,7 @@ function rk4Step(state, dt) {
 ## 🚀 실행 방법 (Quick Start)
 
 ### 방법 1: 라이브 데모 (가장 간단)
-위 [🎬 라이브 데모](https://double-pendulum-chaos-henna.vercel.app/) 링크 클릭 → 즉시 실행
+위 [🎬 라이브 데모](https://sigco3111.github.io/double-pendulum-chaos/) 링크 클릭 → 즉시 실행
 
 ### 방법 2: 그냥 브라우저로 열기
 ```bash
